@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mausam Saathi: Jammu &amp; beyond</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header id="hero">
+  <div class="title"><h1>Mausam Saathi</h1><p id="tagline">Jammu &amp; beyond</p></div>
+  <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path class="hill" d="M0 85 L70 35 L120 68 L190 22 L270 72 L330 42 L400 66 V120 H0Z"/>
+    <g fill="#4A2E22">
+      <path d="M270 92 V70 Q276 40 282 30 Q288 40 294 70 V92Z M298 92 V76 Q302 58 306 50 Q310 58 314 76 V92Z M250 92 V76 Q254 58 258 50 Q262 58 266 76 V92Z"/>
+      <path d="M282 30 V16 L292 20 L282 23" stroke="#4A2E22" stroke-width="1.5"/>
+      <rect x="244" y="88" width="76" height="8"/>
+    </g>
+    <path fill="#2E7D84" d="M0 100 Q100 84 200 100 T400 96 V120 H0Z"/>
+    <path fill="none" stroke="#BFE3E0" stroke-width="2" d="M30 108 q20 -6 40 0 M150 112 q20 -6 40 0 M300 108 q20 -6 40 0"/>
+  </svg>
+</header>
+
+<section class="card controls">
+  <label>Where are you?<select id="place"></select></label>
+  <label>Which day?<input type="date" id="day"></label>
+  <label>I am a<select id="role"></select></label>
+</section>
+
+<section class="card">
+  <label for="query">Find a place in J&amp;K, Punjab or Himachal</label>
+  <div class="search"><input id="query" type="search" placeholder="e.g. Bishnah"><button id="find">Search</button></div>
+  <div id="matches" role="status"></div>
+  <div id="map" aria-label="Map: tap to get the weather at a spot"></div>
+  <p class="small">Tap the map to see the forecast for that spot.</p>
+</section>
+
+<details class="card alerts">
+  <summary>Check official alerts before you travel</summary>
+  <a href="https://trafficpolice.jk.gov.in/documents/Advisory/ADVISORY.pdf" target="_blank" rel="noopener">Today's traffic advisory (PDF)</a>
+  <a href="https://jkpolice.gov.in/JK-Traffic-Police" target="_blank" rel="noopener">Road status: J&amp;K Traffic Police</a>
+  <a href="tel:01912459048">Call Jammu traffic control: 0191-2459048</a>
+  <a href="tel:9419993745">Call Ramban traffic control: 9419993745</a>
+  <a href="https://www.drdo.gov.in/drdo/en/documents/avalanche-warning-bulletin" target="_blank" rel="noopener">Avalanche bulletin: DGRE (DRDO)</a>
+  <a href="https://bhusanket.gsi.gov.in/" target="_blank" rel="noopener">Landslides: GSI Bhusanket</a>
+  <a href="https://sachet.ndma.gov.in/" target="_blank" rel="noopener">Disaster alerts: NDMA SACHET</a>
+  <p class="small">Found a notice? Paste it into Read a notice for plain words. No alert here does not mean a road is open.</p>
+</details>
+
+<section class="card" id="roads"></section>
+
+<nav><button id="tab-day" class="on">My day</button><button id="tab-route">Route check</button><button id="tab-week">Work week</button><button id="tab-notice">Read a notice</button><button id="tab-ask">Ask Saathi</button></nav>
+
+<section id="view-day">
+  <p id="status" class="card" role="status">Brewing your forecast…</p>
+  <div id="result" hidden>
+    <div class="stats"><div><b id="temps"></b><span>low / high</span></div><div><b id="rain"></b><span>rain + snow water</span></div><div><b id="snow"></b><span>snowfall</span></div></div>
+    <div id="flags"></div>
+    <h2>Your to-do list</h2><div id="todo" class="card"></div>
+    <div class="card">
+      <label>Remind me at<input type="time" id="remind-at" value="07:00"></label>
+      <button class="btn" id="remind">Make a calendar reminder</button>
+      <div id="reminder" role="status"></div>
+    </div>
+    <h2>Temperature by hour</h2><div id="chart" class="card"></div>
+    <h2>Send it to someone</h2>
+    <div class="card"><select id="lang" aria-label="Message language"><option>English</option><option>Hindi</option><option>Dogri</option></select>
+      <pre id="msg"></pre><a class="btn" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a></div>
+    <p class="small" id="source"></p>
+  </div>
+</section>
+
+<section id="view-route" hidden>
+  <div class="card controls">
+    <label>Route<select id="route"></select></label>
+    <label class="custom" hidden>From<select id="from"></select></label>
+    <label class="custom" hidden>To<select id="to"></select></label>
+    <label>Start time<input type="time" id="start" value="08:00"></label>
+  </div>
+  <p class="small">Uses the day chosen at the top. Arrival times are rough estimates for a normal day.</p>
+  <div id="stops" role="status"></div>
+</section>
+
+<section id="view-week" hidden>
+  <p class="small">Seven days from today, for the place and role chosen at the top.</p>
+  <div id="days" role="status"></div>
+</section>
+
+<section id="view-ask" hidden>
+  <div class="card">
+    <p>Ask about the weather in your chosen place, in English or Hindi.</p>
+    <textarea id="question" rows="3" aria-label="Your question" placeholder="Can I leave for Katra tomorrow morning?"></textarea>
+    <button class="btn" id="ask">Ask</button>
+  </div>
+  <div id="reply" role="status"></div>
+</section>
+
+<section id="view-notice" hidden>
+  <div class="card">
+    <p>Paste an official notice or add a screenshot or PDF, and get it in plain words.</p>
+    <textarea id="text" rows="5" aria-label="Notice text"></textarea>
+    <input type="file" id="file" accept="image/png,image/jpeg,image/webp,application/pdf" aria-label="Screenshot or PDF">
+    <button class="btn" id="explain">Explain this notice</button>
+    <button class="link" id="sample">Try a made-up sample</button>
+  </div>
+  <div id="answer" role="status"></div>
+</section>
+<p class="small">A forecast is not an avalanche, flood or road warning. Follow official advisories. Emergency: 112.</p>
+</main>
+<script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="layout.js"></script>
+<script type="module" src="app.js"></script>
+<script type="module" src="guide.js"></script>
+</body>
+</html>
